@@ -72,8 +72,13 @@ GitHub is `yaeouk-rajab` (confirmed active account). Use only this one everywher
 ## WhatsApp
 
 - Number: +963 962 296 144, linked from the site as `https://wa.me/963962296144`.
-- Use WhatsApp Business: business name, description, website, hours.
-- Add a greeting message and quick replies (services, price enquiry, portfolio).
+  Decision: kept as the regular personal WhatsApp account, not converted to
+  WhatsApp Business — a Business conversion would require either giving up
+  the regular app on this number or using a second number, and the owner
+  chose not to change anything about the existing account.
+- Instead: a WhatsApp Channel (one-way broadcast, separate from the personal
+  account, no number/app change needed) —
+  **Ahmed Rajab — Developer**: https://whatsapp.com/channel/0029Vb9qDNm4o7qSNCSlp61t
 
 ## dev.to
 
