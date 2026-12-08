@@ -14,7 +14,7 @@ try {
   updated = git(`status --porcelain -- ${cvPaths}`) ? new Date().toISOString().slice(0, 10) : git(`log -1 --format=%cs -- ${cvPaths}`);
 } catch {}
 const updatedLabel = updated
-  ? new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+  ? new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   : '';
 const downloadName = `Ahmed-Rajab-CV${updated ? `-${updated}` : ''}.pdf`;
 
