@@ -2,6 +2,9 @@
 dist/
 .astro/
 
+# CV PDF is generated in CI (and by `npm run resume:pdf` for local checks)
+public/Ahmed-Rajab-CV.pdf
+
 # dependencies
 node_modules/
 

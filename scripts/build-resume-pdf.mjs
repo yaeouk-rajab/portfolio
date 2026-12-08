@@ -10,8 +10,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
+// Usage: node scripts/build-resume-pdf.mjs [--no-build] [--out <path>]
+// CI passes --no-build (dist already exists) and --out dist/Ahmed-Rajab-CV.pdf.
+const args = process.argv.slice(2);
+const outIdx = args.indexOf('--out');
+const out = path.resolve(root, outIdx >= 0 ? args[outIdx + 1] : 'public/Ahmed-Rajab-CV.pdf');
+
 const port = 4399;
-execSync('npm run build', { cwd: root, stdio: 'inherit' });
+if (!args.includes('--no-build')) execSync('npm run build', { cwd: root, stdio: 'inherit' });
 const server = spawn('npx', ['astro', 'preview', '--host', 'localhost', '--port', String(port)], {
   cwd: root,
   stdio: 'ignore',
@@ -29,13 +35,13 @@ try {
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.emulateMedia({ media: 'print' });
   await page.pdf({
-    path: path.join(root, 'public/Ahmed-Rajab-CV.pdf'),
+    path: out,
     format: 'A4',
     printBackground: false,
     preferCSSPageSize: true,
   });
   await browser.close();
-  console.log('wrote public/Ahmed-Rajab-CV.pdf');
+  console.log(`wrote ${path.relative(root, out)}`);
 } finally {
   server.kill();
 }
