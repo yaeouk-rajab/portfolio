@@ -293,12 +293,17 @@
   .skip-link {
     display: none !important;
   }
-  /* Links stay real hyperlinks in the PDF. Show them as underlined blue text,
-     without printing the URL next to them. */
+  /* Links stay real hyperlinks in the PDF, and the URL is also printed after
+     external links so it survives on paper. */
   .resume a {
     color: #0b4fb3 !important;
     text-decoration: underline !important;
     text-underline-offset: 2px;
+  }
+  .resume a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8pt;
+    word-break: break-all;
   }
   .resume {
     font-size: 9.5pt;

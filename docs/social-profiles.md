@@ -14,8 +14,7 @@ your accounts.
 - **One-line pitch (reuse, trim per platform):**
   "Developer building Flutter and Laravel apps. Learning web application security."
 - **Contact is public (owner-approved):** phone/WhatsApp +963 962 296 144 and
-  `ahmad.rajab@windowslive.com` are now published on the site, in addition to the primary
-  `info@ahmed-rajab-developer.com`. Bios may use any of them.
+  `ahmad.rajab@windowslive.com` are published on the site (the info@ address was removed).
 
 ## GitHub (https://github.com/yaeouk-rajab)
 
