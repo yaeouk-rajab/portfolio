@@ -2,6 +2,21 @@
 import Base from '../layouts/Base.astro';
 import { projects, templates, techForCategory } from '../lib/content';
 import { site } from '../data/site';
+import { execSync } from 'node:child_process';
+
+// "Last updated" = date of the last commit that touched the CV content, so it only
+// changes when the CV does (not on every deploy). Uncommitted edits count as today.
+// CI must check out full history (fetch-depth: 0) for this to be right.
+const cvPaths = 'src/data/site.ts src/data/projects.json src/data/templates.json src/pages/resume.astro';
+const git = (args: string) => execSync(`git ${args}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+let updated = '';
+try {
+  updated = git(`status --porcelain -- ${cvPaths}`) ? new Date().toISOString().slice(0, 10) : git(`log -1 --format=%cs -- ${cvPaths}`);
+} catch {}
+const updatedLabel = updated
+  ? new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+  : '';
+const downloadName = `Ahmed-Rajab-CV${updated ? `-${updated}` : ''}.pdf`;
 
 const headerLinks = site.social.filter((s) => s.enabled && ['GitHub', 'LinkedIn'].includes(s.label));
 const portfolioUrl = (Astro.site ?? new URL('https://ahmed-rajab-developer.com')).origin;
@@ -16,13 +31,14 @@ const categories = [
 <Base title="Resume" description="Resume of Ahmed Rajab: skills and projects built from the portfolio data.">
   <article class="resume mx-auto w-full max-w-3xl px-4 py-12 sm:py-16">
     <div class="no-print flex flex-col items-start gap-3">
-      <a href="/resume.pdf" class="btn btn-ghost" download>Download PDF</a>
+      <a href={site.cvFile} class="btn btn-ghost" download={downloadName}>Download PDF</a>
     </div>
 
     <header class="mt-8 border-b border-line pb-6">
       <h1 class="prompt text-3xl sm:text-4xl">{site.name}</h1>
       <p class="mt-1 font-mono text-accent">{site.role}</p>
       <p class="mt-4">{site.tagline}</p>
+      {updatedLabel && <p class="mt-1 font-mono text-xs text-muted">Last updated: {updatedLabel}</p>}
       <p class="mt-3 font-mono text-sm">
         <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
         {' · '}

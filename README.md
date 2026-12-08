@@ -43,8 +43,9 @@ the RSS feed. Build and check with `npm run build` and `npm run check`.
 
 Content the owner must supply:
 
-- **Resume PDF:** `public/resume.pdf` is generated from `/resume` with `npm run resume:pdf`
-  (`scripts/build-resume-pdf.mjs`). Re-run it after any content change. Playwright is not a site
+- **Resume PDF:** `public/Ahmed-Rajab-CV.pdf` is generated from `/resume` with `npm run resume:pdf`
+  (`scripts/build-resume-pdf.mjs`). Re-run it after committing any CV change (the "Last updated" date
+  comes from git). Playwright is not a site
   dependency: the script uses an already-installed `playwright` (e.g. global, via `NODE_PATH`).
 - **Hidden socials:** X is in `src/data/site.ts` with `enabled: false`; it appears nowhere until a URL
   is filled in and `enabled` is set to `true`. There is no YouTube entry.

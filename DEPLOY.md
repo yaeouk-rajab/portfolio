@@ -42,7 +42,7 @@ files need to land directly in the web root, not inside a `dist/` subfolder.
 4. Turn on "show hidden files" in the file manager and confirm `.htaccess`
    extracted alongside `index.html` — some file managers hide dotfiles by
    default and silently skip them on extract.
-5. Confirm `index.html`, `_astro/`, `projects/`, `blog/`, `resume.pdf` and
+5. Confirm `index.html`, `_astro/`, `projects/`, `blog/`, `Ahmed-Rajab-CV.pdf` and
    `og.png` all sit directly in `public_html` (not nested one level deeper
    inside an extracted folder).
 
