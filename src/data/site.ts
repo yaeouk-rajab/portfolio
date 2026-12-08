@@ -42,7 +42,7 @@ export const site = {
 
   social: [
     { label: 'GitHub', url: 'https://github.com/yaeouk-rajab', enabled: true },
-    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/ahmed-rajab-109272133/', enabled: true },
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/ahmed-rajab-developer/', enabled: true },
     {
       label: 'Facebook',
       url: 'https://www.facebook.com/people/Ahmed-Rajab-Developer/100063922400099/',
