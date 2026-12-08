@@ -1,4 +1,4 @@
-// Builds dist, serves it with `astro preview`, prints /resume to public/resume.pdf.
+// Builds dist, serves it with `astro preview`, prints /resume to public/Ahmed-Rajab-CV.pdf.
 // Playwright is NOT a site dependency. It is resolved from the global install
 // (NODE_PATH) or from node_modules if you add it yourself; no browser download happens here.
 import { spawn, execSync } from 'node:child_process';
@@ -29,13 +29,13 @@ try {
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.emulateMedia({ media: 'print' });
   await page.pdf({
-    path: path.join(root, 'public/resume.pdf'),
+    path: path.join(root, 'public/Ahmed-Rajab-CV.pdf'),
     format: 'A4',
     printBackground: false,
     preferCSSPageSize: true,
   });
   await browser.close();
-  console.log('wrote public/resume.pdf');
+  console.log('wrote public/Ahmed-Rajab-CV.pdf');
 } finally {
   server.kill();
 }
