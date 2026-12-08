@@ -16,6 +16,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Generate the CV PDF from the built /resume page, so it always matches the site.
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: node scripts/build-resume-pdf.mjs --no-build --out dist/Ahmed-Rajab-CV.pdf
       - run: cd dist && zip -r ../site.zip .
       - run: >
           curl --fail -sS -X POST
