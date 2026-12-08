@@ -305,6 +305,8 @@
     font-size: 8pt;
     word-break: break-all;
   }
+  /* Repo names stay clickable but do not print their URL. */
+  .resume a.no-url::after { content: none; }
   .resume {
     font-size: 9.5pt;
     line-height: 1.35;

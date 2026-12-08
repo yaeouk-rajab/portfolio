@@ -121,7 +121,7 @@ const categories = [
         {projects.map((p) => (
           <li>
             <h3 class="font-semibold">
-              {p.name} <span class="font-normal text-muted">({p.category})</span>
+              <a class="link no-url" href={p.repoUrl} rel="noopener noreferrer" target="_blank">{p.name}</a> <span class="font-normal text-muted">({p.category})</span>
             </h3>
             <p class="mt-1 text-sm">{p.tagline}</p>
             <p class="mt-1 text-xs text-muted">{p.stack.join(', ')}</p>
@@ -136,7 +136,7 @@ const categories = [
         {templates.map((t) => (
           <li>
             <h3 class="font-semibold">
-              {t.name} <span class="font-normal text-muted">({t.platform})</span>
+              <a class="link no-url" href={t.repoUrl} rel="noopener noreferrer" target="_blank">{t.name}</a> <span class="font-normal text-muted">({t.platform})</span>
             </h3>
             <p class="mt-1 text-sm print-hide">{t.description}</p>
             <p class="mt-1 text-xs text-muted">{t.stack.join(', ')}</p>
