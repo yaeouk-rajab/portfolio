@@ -42,7 +42,6 @@ const jsonLd = {
   telephone: site.phone.replace(/\s/g, ''),
   contactPoint: [
     { '@type': 'ContactPoint', email: site.email, telephone: site.phone.replace(/\s/g, ''), contactType: 'general' },
-    { '@type': 'ContactPoint', email: site.emailSecondary, contactType: 'general' },
   ],
   sameAs,
 };

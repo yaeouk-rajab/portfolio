@@ -4,6 +4,7 @@ import { projects, templates, techForCategory } from '../lib/content';
 import { site } from '../data/site';
 
 const headerLinks = site.social.filter((s) => s.enabled && ['GitHub', 'LinkedIn'].includes(s.label));
+const portfolioUrl = (Astro.site ?? new URL('https://ahmed-rajab-developer.com')).origin;
 const categories = [
   { key: 'web', label: 'Web' },
   { key: 'mobile', label: 'Mobile' },
@@ -25,9 +26,9 @@ const categories = [
       <p class="mt-3 font-mono text-sm">
         <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
         {' · '}
-        <a class="link" href={`mailto:${site.emailSecondary}`}>{site.emailSecondary}</a>
-        {' · '}
         <a class="link" href={site.phoneHref}>{site.phone}</a>
+        {' · '}
+        <a class="link" href={portfolioUrl} rel="me noopener">Portfolio</a>
         {headerLinks.map((l) => (
           <>
             {' · '}

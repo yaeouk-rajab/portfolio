@@ -26,12 +26,10 @@ export const site = {
   description:
     'Portfolio of Ahmed Rajab, a developer: multi-tenant APIs, web and mobile clients, and reusable starter templates, each with its verification status stated.',
   // The public origin lives in astro.config.mjs (`site`, overridable via SITE_URL).
-  email: 'info@ahmed-rajab-developer.com',
+  email: 'ahmad.rajab@windowslive.com',
   githubUser: 'yaeouk-rajab',
   phone: '+963 962 296 144',
   phoneHref: 'tel:+963962296144',
-  /** Secondary public email (the primary one above is used by the mailto helper). */
-  emailSecondary: 'ahmad.rajab@windowslive.com',
   ogImage: '/og.png' as string | undefined,
 
   nav: [

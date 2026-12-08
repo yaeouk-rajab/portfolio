@@ -50,8 +50,8 @@ Content the owner must supply:
   is filled in and `enabled` is set to `true`. There is no YouTube entry.
 - **Languages spoken, location, availability:** not in the CV, so not shown.
 - **Privacy:** the owner approved publishing the phone number (+963 962 296 144, also WhatsApp) and the
-  second email ahmad.rajab@windowslive.com, in addition to the primary `info@ahmed-rajab-developer.com`
-  (used by the mailto helper). They appear on /contact, /resume, the footer and the JSON-LD Person.
+  email ahmad.rajab@windowslive.com (now the only public email; the former info@ address was removed).
+  They appear on /contact, /resume, the footer and the JSON-LD Person.
 - **OG image:** `public/og.png` (1200x630) is rendered from `scripts/og.html` with `npm run og:image`.
 - **Blog content:** two starter posts are written from `projects.json`/`templates.json` facts.
   Replace or extend them as needed.
