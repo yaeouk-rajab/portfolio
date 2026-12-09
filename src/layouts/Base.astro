@@ -26,6 +26,13 @@ const {
   publishedTime,
 } = Astro.props;
 
+// The AI assistant is opt-in: without PUBLIC_ASSISTANT_URL it is neither rendered nor
+// imported, so no extra JavaScript is shipped. (A dynamic import keeps Astro from
+// bundling the widget script into every page when the feature is off.)
+const AskAssistant = import.meta.env.PUBLIC_ASSISTANT_URL?.trim()
+  ? (await import('../components/AskAssistant.astro')).default
+  : null;
+
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
@@ -85,5 +92,6 @@ const jsonLd = {
       <slot />
     </main>
     <Footer />
+    {AskAssistant && <AskAssistant />}
   </body>
 </html>

@@ -1,0 +1,327 @@
+---
+/**
+ * Floating "ask the AI" assistant. Optional: renders nothing unless
+ * PUBLIC_ASSISTANT_URL (the base URL of the RAG API) is set at build time.
+ *
+ * - Progressive enhancement: the root is `hidden` until the script runs, so
+ *   with JavaScript off there is no dead button.
+ * - `data-rag-ignore` keeps this text out of the assistant's own search index.
+ * - Answers are rendered with textContent only (see src/lib/assistant.ts).
+ */
+const apiUrl = (import.meta.env.PUBLIC_ASSISTANT_URL ?? '').trim().replace(/\/+$/, '');
+const MAX_CHARS = 500;
+const suggestions = [
+  'What has Ahmed shipped to production?',
+  'How does bookslot prevent double bookings?',
+  'Which of his projects use PostgreSQL?',
+  'What is Ahmed learning now?',
+];
+---
+
+{
+  apiUrl && (
+    <div data-rag-ignore data-ask-root data-api={apiUrl} data-max={MAX_CHARS} hidden>
+      <button
+        type="button"
+        data-ask-toggle
+        aria-expanded="false"
+        aria-controls="ask-panel"
+        class="fixed bottom-4 right-4 z-40 inline-flex min-h-11 items-center gap-2 rounded border border-accent bg-surface px-4 font-mono text-sm text-accent hover:bg-surface-2">
+        <span aria-hidden="true">&gt;</span>ask-ai
+      </button>
+
+      <div
+        id="ask-panel"
+        role="dialog"
+        aria-labelledby="ask-title"
+        hidden
+        class="fixed inset-x-2 bottom-2 z-50 flex max-h-[85dvh] flex-col rounded border border-line bg-surface shadow-2xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[26rem]">
+        <div class="flex items-center justify-between gap-2 border-b border-line px-3">
+          <h2 id="ask-title" class="prompt py-2 text-base">
+            <span class="prompt-path">~/ask-ai</span>
+          </h2>
+          <div class="flex items-center font-mono text-sm">
+            <button type="button" data-ask-reset class="inline-flex min-h-11 items-center px-2 text-muted hover:text-accent">New chat</button>
+            <button type="button" data-ask-close class="inline-flex min-h-11 items-center px-2 text-muted hover:text-accent" aria-label="Close assistant">Close</button>
+          </div>
+        </div>
+
+        <p class="border-b border-line px-3 py-2 text-xs text-muted">
+          AI assistant. It answers only from this site and Ahmed's GitHub READMEs, and it can be wrong.
+          Your question is sent to an AI service, so don't include personal data.
+          To reach Ahmed directly, use the <a class="link" href="/contact">Contact page</a>.
+        </p>
+
+        <div
+          data-ask-log
+          role="log"
+          aria-label="Conversation"
+          aria-live="off"
+          tabindex="0"
+          class="min-h-32 flex-1 space-y-3 overflow-y-auto px-3 py-3 text-sm">
+          <div data-ask-empty>
+            <p class="text-muted">Try a question:</p>
+            <ul class="mt-2 flex flex-col gap-2">
+              {suggestions.map((q) => (
+                <li>
+                  <button
+                    type="button"
+                    data-ask-suggestion
+                    class="min-h-11 w-full rounded border border-control px-3 py-2 text-left text-text hover:border-accent hover:text-accent">
+                    {q}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <p data-ask-status role="status" aria-live="polite" class="sr-only"></p>
+
+        <form data-ask-form class="border-t border-line p-3" novalidate>
+          <label for="ask-input" class="sr-only">Your question about Ahmed</label>
+          <textarea
+            id="ask-input"
+            data-ask-input
+            rows="2"
+            maxlength={MAX_CHARS}
+            aria-describedby="ask-hint"
+            placeholder="Ask about Ahmed's work…"
+            class="w-full resize-none rounded border border-control bg-bg px-3 py-2 text-text placeholder:text-muted"></textarea>
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <p id="ask-hint" class="font-mono text-xs text-muted">
+              Enter to send · Shift+Enter for a new line · <span data-ask-count>0</span>/{MAX_CHARS}
+            </p>
+            <div class="flex gap-2">
+              <button type="button" data-ask-stop hidden class="inline-flex min-h-11 items-center rounded border border-control px-4 font-mono text-sm text-text hover:border-accent">Stop</button>
+              <button type="submit" data-ask-send class="inline-flex min-h-11 items-center rounded bg-accent px-4 font-mono text-sm font-semibold text-accent-ink hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">Send</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <template data-ask-tpl-user>
+        <div class="ml-8 rounded bg-surface-2 px-3 py-2"><p class="sr-only">You asked:</p><p data-text class="whitespace-pre-wrap"></p></div>
+      </template>
+      <template data-ask-tpl-bot>
+        <div class="mr-4">
+          <p class="sr-only">Assistant answer:</p>
+          <div data-body class="space-y-2"></div>
+          <p data-error class="mt-2 text-warn" hidden></p>
+          <div data-sources class="mt-2 border-t border-line pt-2 text-xs text-muted" hidden>
+            <p class="font-mono">Sources</p>
+            <ol data-source-list class="mt-1"></ol>
+          </div>
+        </div>
+      </template>
+    </div>
+  )
+}
+
+<script>
+  import { httpError, parseSse, renderAnswer, safeHttpUrl, type Source } from '../lib/assistant';
+
+  const root = document.querySelector<HTMLElement>('[data-ask-root]');
+  if (root) init(root);
+
+  function init(root: HTMLElement): void {
+    const q = <T extends HTMLElement>(sel: string): T => {
+      const el = root.querySelector<T>(sel);
+      if (!el) throw new Error(`assistant: missing ${sel}`);
+      return el;
+    };
+    const api = root.dataset.api ?? '';
+    const max = Number(root.dataset.max) || 500;
+    const toggle = q<HTMLButtonElement>('[data-ask-toggle]');
+    const panel = q<HTMLElement>('#ask-panel');
+    const log = q<HTMLElement>('[data-ask-log]');
+    const empty = q<HTMLElement>('[data-ask-empty]');
+    const status = q<HTMLElement>('[data-ask-status]');
+    const form = q<HTMLFormElement>('[data-ask-form]');
+    const input = q<HTMLTextAreaElement>('[data-ask-input]');
+    const count = q<HTMLElement>('[data-ask-count]');
+    const send = q<HTMLButtonElement>('[data-ask-send]');
+    const stop = q<HTMLButtonElement>('[data-ask-stop]');
+    const tplUser = q<HTMLTemplateElement>('[data-ask-tpl-user]');
+    const tplBot = q<HTMLTemplateElement>('[data-ask-tpl-bot]');
+
+    let controller: AbortController | null = null;
+    let cooldown: number | undefined;
+
+    root.hidden = false;
+
+    const setOpen = (open: boolean): void => {
+      panel.hidden = !open;
+      toggle.hidden = open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) input.focus();
+      else toggle.focus();
+    };
+    const refresh = (): void => {
+      count.textContent = String(input.value.length);
+      send.disabled = controller !== null || cooldown !== undefined || input.value.trim() === '';
+    };
+    const scrollDown = (): void => {
+      log.scrollTop = log.scrollHeight;
+    };
+
+    function reset(): void {
+      controller?.abort();
+      controller = null;
+      log.querySelectorAll('[data-msg]').forEach((n) => n.remove());
+      empty.hidden = false;
+      stop.hidden = true;
+      status.textContent = '';
+      refresh();
+    }
+
+    async function ask(question: string): Promise<void> {
+      const text = question.trim();
+      if (!text || controller) return;
+      empty.hidden = true;
+      input.value = '';
+
+      const userMsg = tplUser.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      userMsg.dataset.msg = 'user';
+      userMsg.querySelector<HTMLElement>('[data-text]')!.textContent = text;
+      const botMsg = tplBot.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      botMsg.dataset.msg = 'bot';
+      log.append(userMsg, botMsg);
+      const body = botMsg.querySelector<HTMLElement>('[data-body]')!;
+      const errEl = botMsg.querySelector<HTMLElement>('[data-error]')!;
+      const srcWrap = botMsg.querySelector<HTMLElement>('[data-sources]')!;
+      const srcList = botMsg.querySelector<HTMLElement>('[data-source-list]')!;
+      const showError = (msg: string, withContact = true): void => {
+        errEl.textContent = msg + (withContact ? ' You can also email Ahmed from the Contact page.' : '');
+        errEl.hidden = false;
+        status.textContent = msg;
+      };
+
+      controller = new AbortController();
+      stop.hidden = false;
+      refresh();
+      status.textContent = 'The assistant is answering…';
+      body.textContent = 'Thinking…';
+      scrollDown();
+
+      let answer = '';
+      let sources: Source[] = [];
+      let finished = false;
+      try {
+        const res = await fetch(`${api}/ask/stream`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ question: text }),
+          credentials: 'omit',
+          signal: controller.signal,
+        });
+        if (!res.ok || !res.body) {
+          let detail: string | undefined;
+          try {
+            detail = ((await res.json()) as { detail?: unknown }).detail as string | undefined;
+          } catch {
+            /* non-JSON error body */
+          }
+          const fe = httpError(res.status, res.headers.get('retry-after'), typeof detail === 'string' ? detail : undefined);
+          body.textContent = '';
+          showError(fe.message, res.status !== 429);
+          if (fe.retryAfter) {
+            cooldown = window.setTimeout(() => {
+              cooldown = undefined;
+              status.textContent = 'You can ask again.';
+              refresh();
+            }, fe.retryAfter * 1000);
+          }
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const parsed = parseSse(buffer);
+          buffer = parsed.rest;
+          for (const ev of parsed.events) {
+            if (ev.event === 'sources') {
+              sources = (Array.isArray(ev.data) ? ev.data : []) as Source[];
+            } else if (ev.event === 'token' && typeof ev.data === 'string') {
+              answer += ev.data;
+              renderAnswer(body, answer, sources);
+              scrollDown();
+            } else if (ev.event === 'done') {
+              finished = true;
+              const cited = ((ev.data as { cited?: Source[] }).cited ?? []).filter((s) => safeHttpUrl(s.url));
+              renderAnswer(body, answer, sources);
+              if (cited.length) {
+                for (const s of cited) {
+                  const li = document.createElement('li');
+                  const a = document.createElement('a');
+                  a.className = 'link inline-flex min-h-11 items-center';
+                  a.href = safeHttpUrl(s.url)!;
+                  a.target = '_blank';
+                  a.rel = 'noopener noreferrer';
+                  a.textContent = `[${s.n}] ${s.title}`;
+                  a.setAttribute('aria-label', `Source ${s.n}: ${s.title} (opens in a new tab)`);
+                  li.append(a);
+                  srcList.append(li);
+                }
+                srcWrap.hidden = false;
+              }
+              status.textContent = 'Answer complete.';
+            } else if (ev.event === 'error') {
+              finished = true;
+              if (!answer) body.textContent = '';
+              showError('The assistant is unavailable right now. Please try again shortly.');
+            }
+          }
+        }
+        if (!finished && answer) status.textContent = 'Answer complete.';
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') {
+          if (!answer) body.textContent = '';
+          else renderAnswer(body, answer, sources);
+          errEl.textContent = 'Stopped.';
+          errEl.hidden = false;
+          status.textContent = 'Stopped.';
+        } else {
+          if (!answer) body.textContent = '';
+          showError("Can't reach the assistant right now.");
+        }
+      } finally {
+        controller = null;
+        stop.hidden = true;
+        refresh();
+        scrollDown();
+      }
+    }
+
+    toggle.addEventListener('click', () => setOpen(true));
+    q<HTMLButtonElement>('[data-ask-close]').addEventListener('click', () => setOpen(false));
+    q<HTMLButtonElement>('[data-ask-reset]').addEventListener('click', () => {
+      reset();
+      input.focus();
+    });
+    stop.addEventListener('click', () => controller?.abort());
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-ask-suggestion]').forEach((b) =>
+      b.addEventListener('click', () => void ask(b.textContent ?? '')),
+    );
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!send.disabled) void ask(input.value.slice(0, max));
+    });
+    input.addEventListener('input', refresh);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+    refresh();
+  }
+</script>

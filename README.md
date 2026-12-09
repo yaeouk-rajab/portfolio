@@ -33,6 +33,22 @@ Tailwind 4 is configured in CSS (`@theme` in `global.css`), so there is no `tail
 Colours are defined once as variables on `:root`; Tailwind utilities such as `bg-surface` and
 `text-accent` read them.
 
+## AI assistant (optional)
+
+A floating "ask-ai" chat that answers questions about Ahmed from this site and his GitHub READMEs
+(`src/components/AskAssistant.astro`, logic in `src/lib/assistant.ts`). It talks to a separate RAG API
+([yaeouk-rajab/portfolio-assistant](https://github.com/yaeouk-rajab/portfolio-assistant), which has a deploy guide), because this site is static and cannot run it.
+
+- **Off by default.** Without `PUBLIC_ASSISTANT_URL` the widget is neither rendered nor imported: no markup, no extra JavaScript.
+- **Turn it on** by building with the API's base URL: `PUBLIC_ASSISTANT_URL=https://assistant.example.com npm run build`.
+  In `.github/workflows/deploy.yml` that means an `env:` entry on the build step, for example
+  `PUBLIC_ASSISTANT_URL: ${{ vars.PUBLIC_ASSISTANT_URL }}` (a repository variable).
+- **The API must allow this origin** (`RAG_ALLOWED_ORIGINS=https://ahmed-rajab-developer.com`).
+- **Safe by construction:** model output is rendered with `textContent` only, links are limited to http(s), and the widget is
+  marked `data-rag-ignore` so its own text is never indexed by the assistant.
+- **Privacy:** questions are sent to the API and on to an AI provider; the panel says so. Nothing is stored in the browser.
+- Needs no new dependencies.
+
 ## Writing a blog post
 
 Add `src/content/blog/<slug>.md` with the frontmatter above. The file name becomes the URL
