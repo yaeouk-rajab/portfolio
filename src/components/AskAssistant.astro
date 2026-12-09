@@ -150,7 +150,18 @@ const suggestions = [
 
     root.hidden = false;
 
+    // The API runs on a free host that sleeps when idle. Poke it once per page view, as soon as the
+    // visitor shows interest (hover, focus, touch, open), so it is awake by the time they send a question.
+    // Nothing is sent but an empty health check, and failures are ignored: asking works either way.
+    let woken = false;
+    const wake = (): void => {
+      if (woken) return;
+      woken = true;
+      void fetch(`${api}/health`, { cache: 'no-store', credentials: 'omit' }).catch(() => {});
+    };
+
     const setOpen = (open: boolean): void => {
+      if (open) wake();
       panel.hidden = !open;
       toggle.hidden = open;
       toggle.setAttribute('aria-expanded', String(open));
@@ -298,6 +309,9 @@ const suggestions = [
       }
     }
 
+    for (const ev of ['pointerenter', 'focus', 'touchstart'] as const) {
+      toggle.addEventListener(ev, wake, { once: true, passive: true });
+    }
     toggle.addEventListener('click', () => setOpen(true));
     q<HTMLButtonElement>('[data-ask-close]').addEventListener('click', () => setOpen(false));
     q<HTMLButtonElement>('[data-ask-reset]').addEventListener('click', () => {
