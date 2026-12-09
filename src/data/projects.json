@@ -782,6 +782,92 @@
     ]
   },
   {
+    "slug": "portfolio-assistant",
+    "name": "portfolio-assistant",
+    "tagline": "The assistant on this site: cited answers about Ahmed, with its own evals and abuse limits.",
+    "summary": "A retrieval-augmented assistant that answers questions about Ahmed in the third person, using only this site's pages and the READMEs of nine public repos. A Python API does hybrid retrieval and streams a cited answer from a free-tier Gemini model; an Astro widget on this site shows it. Embeddings run locally, the index is built when the container image is built, and the whole thing runs on Render's free plan.",
+    "problem": "A static portfolio cannot answer a specific question, such as which projects use FastAPI. The assistant is public, so it has to cost nothing when ignored, say \"I don't know\" instead of inventing a job or a skill, resist instructions hidden in the pages it reads, and not hand out contact details. Most of the work was in measuring whether it does those things.",
+    "highlights": [
+      "Hybrid retrieval (BM25 plus local bge-small-en-v1.5 vectors, merged by reciprocal-rank fusion) raised hit@4 from 0.91 to 0.94 and MRR from 0.78 to 0.83 on 35 author-written questions. It fixed a real miss: the Olympiad award sat inside a mixed chunk and was never retrieved for \"what award\" questions.",
+      "Three eval layers: retrieval hit-rate gated in CI at 0.9 with no LLM calls, 40 answer cases (grounding, unsupported claims, PII, prompt injection, impersonation, off-topic) that passed 38/40, and an LLM judge checked against 18 hand-written labels.",
+      "Two failing answer cases are left in the suite on purpose. Both are flaws in the checks, not in the assistant: a yes/no refusal judged too literally, and an injection refusal that quoted the attack word.",
+      "Abuse limits: 6 questions a minute and 30 an hour per client IP, a global cap of 300 a day, 500-character questions, and CORS restricted to this site. Counters are in memory, so the API is deliberately a single instance.",
+      "Email and phone number are redacted before indexing, so they never reach the model. Model output is rendered as plain text only; 33 browser checks include hostile output (script tags, javascript: links) and an axe WCAG A/AA scan.",
+      "The model is swappable by an environment variable (Gemini by default; Groq, OpenRouter, Ollama or Anthropic also wired in). 59 tests, ruff clean, MIT licensed."
+    ],
+    "stack": [
+      "Python 3.12",
+      "FastAPI",
+      "fastembed",
+      "NumPy",
+      "Gemini API",
+      "Astro",
+      "TypeScript",
+      "Docker",
+      "Render",
+      "pytest",
+      "Playwright"
+    ],
+    "category": "backend",
+    "related": [
+      "lexicon"
+    ],
+    "repoUrl": "https://github.com/yaeouk-rajab/portfolio-assistant",
+    "architecture": [
+      {
+        "label": "Astro widget",
+        "description": "Floating button and chat panel on every page. Streams the answer, shows only the sources the answer cited, and wakes the API when a visitor hovers the button.",
+        "connectsTo": [
+          "FastAPI service"
+        ]
+      },
+      {
+        "label": "FastAPI service",
+        "description": "POST /ask/stream (server-sent events), per-IP limits, daily cap, input limits, CORS. Runs as one instance on Render's free plan.",
+        "connectsTo": [
+          "Hybrid retrieval",
+          "Gemini API"
+        ]
+      },
+      {
+        "label": "Hybrid retrieval",
+        "description": "BM25 plus bge-small-en-v1.5 vectors, merged by reciprocal-rank fusion, at most two chunks per source.",
+        "connectsTo": [
+          "Index"
+        ]
+      },
+      {
+        "label": "Index",
+        "description": "About 100 chunks of this site's pages and public READMEs, with contact details redacted. A JSON and NumPy file built when the Docker image is built.",
+        "connectsTo": []
+      },
+      {
+        "label": "Gemini API",
+        "description": "Free-tier model behind an OpenAI-compatible endpoint. The prompt answers only from retrieved text, in the third person, and treats that text as untrusted.",
+        "connectsTo": []
+      }
+    ],
+    "status": "Live on Render's free plan, which sleeps after about 15 idle minutes: the first question after a quiet spell can take around 20 seconds (22.6 s measured once). The evals are small and written by the author, not drawn from real visitors, and the judge and the answering model are both Gemini. Answer quality was measured on Gemini only. The widget was tested in Chromium only. The rate limits reset when the service restarts.",
+    "license": "MIT",
+    "decisions": [
+      {
+        "title": "The rate limit could be dodged, and only a test against the live service showed it",
+        "text": "Render's proxy appends to X-Forwarded-For, and the first version read the leftmost entry, which a visitor controls. Against the deployed API, one fake value was limited after six requests, but a new fake value from the same client got straight through. The fix reads a header the platform sets and overwrites (CF-Connecting-IP on Render) and otherwise takes the rightmost X-Forwarded-For entry, never the leftmost. After redeploying, six requests passed and the rest were refused even with a different fake header on every request. The daily cap bounded the spend the whole time.",
+        "url": "https://github.com/yaeouk-rajab/portfolio-assistant/blob/main/DEPLOY.md#client-ip-and-rate-limits-important"
+      },
+      {
+        "title": "Evals found real bugs, and also faults in the evals",
+        "text": "Reading the indexed text showed the phone-number redactor was deleting ISO dates and port lists; it was tightened and now has regression tests. The first answer run scored 34/40, but most of the gain to 38/40 came from fixing an over-strict judge and a substring check that matched inside a correct \"no\", not from a better assistant. Four of the 18 judge labels were written after seeing the judge fail, so its 18/18 is partly tuned.",
+        "url": "https://github.com/yaeouk-rajab/portfolio-assistant/blob/main/README.md#what-the-evals-found-and-what-i-changed"
+      },
+      {
+        "title": "No vector database, on purpose",
+        "text": "The index is about 100 chunks, so a JSON and NumPy file with cosine search is enough and keeps the pipeline readable. The store has the same search, save and load shape a pgvector or Qdrant version would need. It also lets the index be baked into the Docker image, so a cold start loads from disk instead of re-embedding.",
+        "url": "https://github.com/yaeouk-rajab/portfolio-assistant/blob/main/README.md#design-decisions"
+      }
+    ]
+  },
+  {
     "slug": "enterprise-app",
     "name": "ProcureFlow",
     "tagline": "Purchase requisition and approval workflow on Spring Boot and Angular.",
