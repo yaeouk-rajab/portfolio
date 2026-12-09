@@ -37,7 +37,7 @@ Colours are defined once as variables on `:root`; Tailwind utilities such as `bg
 
 A floating "ask-ai" chat that answers questions about Ahmed from this site and his GitHub READMEs
 (`src/components/AskAssistant.astro`, logic in `src/lib/assistant.ts`). It talks to a separate RAG API
-(the `rag-showcase` project), because this site is static and cannot run it.
+([yaeouk-rajab/portfolio-assistant](https://github.com/yaeouk-rajab/portfolio-assistant), which has a deploy guide), because this site is static and cannot run it.
 
 - **Off by default.** Without `PUBLIC_ASSISTANT_URL` the widget is neither rendered nor imported: no markup, no extra JavaScript.
 - **Turn it on** by building with the API's base URL: `PUBLIC_ASSISTANT_URL=https://assistant.example.com npm run build`.
