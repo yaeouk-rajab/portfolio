@@ -16,6 +16,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # Optional AI assistant: the widget only renders when this repository variable is set.
+          PUBLIC_ASSISTANT_URL: ${{ vars.PUBLIC_ASSISTANT_URL }}
       # Generate the CV PDF from the built /resume page, so it always matches the site.
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - run: node scripts/build-resume-pdf.mjs --no-build --out dist/Ahmed-Rajab-CV.pdf
