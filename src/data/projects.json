@@ -838,7 +838,7 @@
       },
       {
         "label": "Index",
-        "description": "About 100 chunks of this site's pages and public READMEs, with contact details redacted. A JSON and NumPy file built when the Docker image is built.",
+        "description": "About 120 chunks of this site's pages and public READMEs, with contact details redacted. A JSON and NumPy file built when the Docker image is built.",
         "connectsTo": []
       },
       {
@@ -862,7 +862,7 @@
       },
       {
         "title": "No vector database, on purpose",
-        "text": "The index is about 100 chunks, so a JSON and NumPy file with cosine search is enough and keeps the pipeline readable. The store has the same search, save and load shape a pgvector or Qdrant version would need. It also lets the index be baked into the Docker image, so a cold start loads from disk instead of re-embedding.",
+        "text": "The index is about 120 chunks, so a JSON and NumPy file with cosine search is enough and keeps the pipeline readable. The store has the same search, save and load shape a pgvector or Qdrant version would need. It also lets the index be baked into the Docker image, so a cold start loads from disk instead of re-embedding.",
         "url": "https://github.com/yaeouk-rajab/portfolio-assistant/blob/main/README.md#design-decisions"
       },
       {
