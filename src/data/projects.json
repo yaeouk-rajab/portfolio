@@ -867,7 +867,7 @@
       },
       {
         "title": "Indexing the assistant's own case study made it worse",
-        "text": "The first scheduled eval run went red at 38/40. The cause was a page I had added to the index: the case study talks about Ahmed, the award and retrieval, so it took the top two slots for \"What award has Ahmed received?\" and pushed the resume's award chunk to rank 6. hit@4 fell from 0.91 to 0.89 and MRR from 0.83 to 0.77, measured on both versions of the index. Raising top-k from 4 to 6 fixed a separate miss (\"Where is Ahmed studying?\") but did not rescue the page: 38/40 with it, 40/40 without. So the page came out of the index. These are single local runs, so treat the gap as suggestive.",
+        "text": "The first CI run of the answer evals went red at 38/40. The cause was a page I had added to the index: the case study talks about Ahmed, the award and retrieval, so it took the top two slots for \"What award has Ahmed received?\" and pushed the resume's award chunk to rank 6. MRR fell from 0.83 to 0.77 and hit@4 from 0.91 to 0.89 (one question of 35), measured on both versions of the index. Raising top-k from 4 to 6 fixed a separate miss (\"Where is Ahmed studying?\") but did not rescue the page: 38/40 with it, 40/40 without. So the page came out of the index. These are single local runs, so treat the gap as suggestive.",
         "url": "https://github.com/yaeouk-rajab/portfolio-assistant/blob/main/README.md#what-the-first-ci-run-found"
       }
     ]
