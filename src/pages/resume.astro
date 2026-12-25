@@ -20,6 +20,7 @@ const downloadName = `Ahmed-Rajab-CV${updated ? `-${updated}` : ''}.pdf`;
 
 const headerLinks = site.social.filter((s) => s.enabled && ['GitHub', 'LinkedIn'].includes(s.label));
 const portfolioUrl = (Astro.site ?? new URL('https://ahmed-rajab-developer.com')).origin;
+const assistant = projects.find((p) => p.slug === 'portfolio-assistant')!;
 const categories = [
   { key: 'web', label: 'Web' },
   { key: 'mobile', label: 'Mobile' },
@@ -59,6 +60,31 @@ const categories = [
       <p class="mt-4 text-sm">{site.summary}</p>
     </section>
 
+    <section aria-labelledby="highlights-heading" class="mt-8">
+      <h2 id="highlights-heading" class="prompt text-xl">Highlights</h2>
+      {site.shippedWork.map((w) => (
+        <div class="highlight mt-4">
+          <h3 class="text-lg font-bold">
+            {w.name} <span class="font-normal text-muted">({w.kind})</span>
+          </h3>
+          <p class="mt-1 text-sm">{w.text}</p>
+          {w.url && (
+            <p class="mt-1 text-xs"><a class="link" href={w.url} rel="noopener" target="_blank">{new URL(w.url).hostname === 'play.google.com' ? 'View on Google Play' : 'Visit site'}</a></p>
+          )}
+        </div>
+      ))}
+      <div class="highlight mt-4">
+        <h3 class="text-lg font-bold">
+          <a class="link no-url" href={assistant.repoUrl} rel="noopener noreferrer" target="_blank">AI portfolio assistant</a> <span class="font-normal text-muted">(Python, FastAPI, Gemini API)</span>
+        </h3>
+        <ul class="mt-1 list-disc pl-5 text-sm">
+          <li>Retrieval-augmented assistant, live on my site, that streams <strong>cited answers</strong> about my work.</li>
+          <li>Hybrid search (BM25 and vectors) raised hit@4 from 0.91 to 0.94 on 35 questions I wrote; a CI check guards retrieval quality.</li>
+          <li>Per-IP rate limits, a daily cap, and email and phone redaction before indexing.</li>
+        </ul>
+      </div>
+    </section>
+
     <section aria-labelledby="experience-heading" class="mt-8">
       <h2 id="experience-heading" class="prompt text-xl">Experience</h2>
       <ul class="mt-4 grid gap-4">
@@ -70,23 +96,6 @@ const categories = [
             <ul class="mt-1 list-disc pl-5 text-sm">
               {e.points.map((pt) => <li>{pt}</li>)}
             </ul>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section aria-labelledby="shipped-heading" class="mt-8">
-      <h2 id="shipped-heading" class="prompt text-xl">Shipped work</h2>
-      <ul class="mt-4 grid gap-4">
-        {site.shippedWork.map((w) => (
-          <li>
-            <h3 class="font-semibold">
-              {w.name} <span class="font-normal text-muted">({w.kind})</span>
-            </h3>
-            <p class="mt-1 text-sm">{w.text}</p>
-            {w.url && (
-              <p class="mt-1 text-xs"><a class="link" href={w.url} rel="noopener" target="_blank">{new URL(w.url).hostname === 'play.google.com' ? 'View on Google Play' : 'Visit site'}</a></p>
-            )}
           </li>
         ))}
       </ul>
@@ -119,7 +128,7 @@ const categories = [
         {categories.map((c) => {
           const tech = techForCategory(c.key);
           return tech.length > 0 && (
-            <div class="grid gap-1 sm:grid-cols-[8rem_1fr]">
+            <div class="print-hide grid gap-1 sm:grid-cols-[8rem_1fr]">
               <dt class="font-semibold">{c.label} (portfolio repos)</dt>
               <dd>{tech.join(', ')}</dd>
             </div>
@@ -146,7 +155,12 @@ const categories = [
       </ul>
     </section>
 
-    <section aria-labelledby="templates-heading" class="mt-8">
+    <p class="print-only mt-3 text-sm">
+      <strong>Starter templates:</strong> {templates.length} reusable project skeletons (Laravel, FastAPI, Flutter, Go and more) with setup and tooling done, so new projects start at the features:{' '}
+      <a class="link no-url" href={`https://github.com/${site.githubUser}`}>github.com/{site.githubUser}</a>
+    </p>
+
+    <section aria-labelledby="templates-heading" class="mt-8 print-hide">
       <h2 id="templates-heading" class="prompt text-xl">Starter templates</h2>
       <ul class="mt-4 grid gap-4 print-cols">
         {templates.map((t) => (

@@ -268,6 +268,13 @@
   }
 }
 
+.resume .highlight {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.75rem;
+}
+
+.print-only { display: none; }
+
 /* Print: a light, plain page. Site chrome is hidden; the resume prints as a document. */
 @media print {
   @page {
@@ -323,9 +330,25 @@
     gap: 6px 18px !important;
   }
   .resume .print-hide { display: none !important; }
+  .resume .print-only { display: block !important; }
+  .resume .highlight {
+    border-left-color: #0b4fb3 !important;
+    background: #eef4ff !important;
+    padding: 5px 10px !important;
+    margin-top: 6px !important;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .resume .highlight h3 { font-size: 11pt !important; }
   .resume .text-sm { font-size: 9pt !important; }
   .resume .text-xs { font-size: 8pt !important; }
   .resume li {
     break-inside: avoid;
+  }
+  /* A heading and its intro line never end a page on their own. */
+  .resume h2,
+  .resume h2 + p {
+    break-after: avoid;
   }
 }
