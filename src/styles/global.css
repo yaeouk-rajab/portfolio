@@ -346,4 +346,9 @@
   .resume li {
     break-inside: avoid;
   }
+  /* A heading and its intro line never end a page on their own. */
+  .resume h2,
+  .resume h2 + p {
+    break-after: avoid;
+  }
 }
