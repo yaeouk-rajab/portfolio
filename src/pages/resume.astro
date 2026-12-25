@@ -128,7 +128,7 @@ const categories = [
         {categories.map((c) => {
           const tech = techForCategory(c.key);
           return tech.length > 0 && (
-            <div class="grid gap-1 sm:grid-cols-[8rem_1fr]">
+            <div class="print-hide grid gap-1 sm:grid-cols-[8rem_1fr]">
               <dt class="font-semibold">{c.label} (portfolio repos)</dt>
               <dd>{tech.join(', ')}</dd>
             </div>
