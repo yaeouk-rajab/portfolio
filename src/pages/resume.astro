@@ -155,7 +155,12 @@ const categories = [
       </ul>
     </section>
 
-    <section aria-labelledby="templates-heading" class="mt-8">
+    <p class="print-only mt-3 text-sm">
+      <strong>Starter templates:</strong> {templates.length} on GitHub (Laravel, FastAPI, Flutter, Go and more):{' '}
+      <a class="link no-url" href={`https://github.com/${site.githubUser}`}>github.com/{site.githubUser}</a>
+    </p>
+
+    <section aria-labelledby="templates-heading" class="mt-8 print-hide">
       <h2 id="templates-heading" class="prompt text-xl">Starter templates</h2>
       <ul class="mt-4 grid gap-4 print-cols">
         {templates.map((t) => (

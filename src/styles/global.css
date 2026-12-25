@@ -273,6 +273,8 @@
   padding-left: 0.75rem;
 }
 
+.print-only { display: none; }
+
 /* Print: a light, plain page. Site chrome is hidden; the resume prints as a document. */
 @media print {
   @page {
@@ -328,6 +330,7 @@
     gap: 6px 18px !important;
   }
   .resume .print-hide { display: none !important; }
+  .resume .print-only { display: block !important; }
   .resume .highlight {
     border-left-color: #0b4fb3 !important;
     background: #eef4ff !important;
