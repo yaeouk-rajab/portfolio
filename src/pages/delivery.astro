@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import { site } from '../data/site';
+
+const gh = `https://github.com/${site.githubUser}`;
+
+const evidence = [
+  { title: 'One pipeline reused across many repositories', text: 'Builds, smoke tests, publishes and signs container images for 13 repositories.', repo: 'release-workflows' },
+  { title: 'Deployment and rollback testing', text: 'Each release is deployed to a throwaway Kubernetes (kind) cluster in CI, including a broken release that is rolled back.', repo: 'pulsewatch', tag: 'v0.1.0-rc.1' },
+  { title: 'Signed server images with SBOMs', text: 'The smoke test books an appointment and has a queue worker send its reminder.', repo: 'bookslot', tag: 'v0.1.0-rc.1' },
+  { title: 'Signed Android release', text: 'APK and AAB, installed and launched on an emulator before publishing.', repo: 'lexicon-android', tag: 'v0.1.0-rc.1' },
+  { title: 'A security fix carried through to a release', text: 'Demo logins closed by default, checked against the built image.', repo: 'enterprise-app', tag: 'v0.1.0-rc.2' },
+  { title: 'A published PHP package', text: 'Installed from Packagist into a fresh Laravel app.', repo: 'laravel-consent-guard', tag: 'v1.0.1' },
+];
+
+const groups = [
+  { title: 'Container images, shared workflow', repos: ['bookslot', 'dotnet-minimal-api-template', 'enterprise-app', 'fastapi-nextjs-template', 'flexcatalog', 'go-gin-sveltekit-template', 'laravel-api-nuxt-template', 'laravel-inertia-vue-template', 'lexicon', 'node-graphql-template', 'notifyhub', 'privacy-forge', 'spring-angular-template'] },
+  { title: 'Container images, own pipeline', repos: ['pulsewatch'] },
+  { title: 'Signed Android APK and AAB', repos: ['android-compose-template', 'bookslot-mobile', 'expo-router-template', 'flutter-template', 'lexicon-android', 'pulsewatch-mobile'] },
+  { title: 'iOS Simulator build', repos: ['ios-swiftui-template', 'notifyhub-ios'] },
+  { title: 'PHP packages', repos: ['laravel-consent-guard', 'laravel-package-template'] },
+];
+
+const total = groups.reduce((sum, g) => sum + g.repos.length, 0);
+
+const verify = `gh attestation verify oci://ghcr.io/${site.githubUser}/bookslot-api:v0.1.0-rc.1 \\
+  --repo ${site.githubUser}/bookslot \\
+  --signer-repo ${site.githubUser}/release-workflows`;
+
+const limits = [
+  'No app is running at a live URL, and none is in an app store.',
+  'The iOS builds run only in the Simulator, not on an iPhone.',
+  'The mobile release checks confirm that each app launches, not that its features work against a server.',
+  'These are demo projects, and most releases are release candidates.',
+];
+---
+
+<Base title="CI/CD" description={`Tag-driven releases with signed build provenance across ${total} repositories by ${site.name}.`}>
+  <Section id="delivery" as="h1" path="~/delivery" command="cat README.md">
+    <p class="mb-8 max-w-2xl text-muted">
+      {total} repositories, each with a tag-driven release and signed build provenance.
+    </p>
+    <ul class="grid gap-4 md:grid-cols-2">
+      {
+        evidence.map((e) => (
+          <li class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+            <h2 class="font-mono text-base font-semibold">{e.title}</h2>
+            <p class="text-sm text-muted">{e.text}</p>
+            <p class="mt-auto">
+              <a href={e.tag ? `${gh}/${e.repo}/releases/tag/${e.tag}` : `${gh}/${e.repo}`} rel="noopener noreferrer" target="_blank" class="link inline-flex min-h-11 items-center font-mono text-sm break-all">
+                {e.repo} {e.tag}<span class="sr-only"> (opens in a new tab)</span>&nbsp;&#8599;
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section id="releases" path="~/delivery" command="ls releases">
+    <div class="space-y-6">
+      {
+        groups.map((g) => (
+          <div>
+            <h3 class="font-mono text-sm text-text">{g.title}</h3>
+            <ul class="mt-1 flex flex-wrap gap-x-4">
+              {g.repos.map((repo) => (
+                <li>
+                  <a href={`${gh}/${repo}/releases`} rel="noopener noreferrer" target="_blank" class="link inline-flex min-h-11 items-center font-mono text-sm break-all">
+                    {repo}<span class="sr-only"> releases (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section id="verify" path="~/delivery" command="gh attestation verify">
+    <p class="mb-4 max-w-2xl text-muted">Check a signature yourself with the GitHub CLI:</p>
+    <pre tabindex="0" class="overflow-x-auto rounded-lg border border-line bg-surface p-4 font-mono text-sm"><code>{verify}</code></pre>
+  </Section>
+
+  <Section id="limits" path="~/delivery" command="cat LIMITS">
+    <h3 class="sr-only">What this does not show</h3>
+    <ul class="max-w-2xl list-disc space-y-1.5 pl-5 text-muted">
+      {limits.map((l) => <li>{l}</li>)}
+    </ul>
+  </Section>
+</Base>
