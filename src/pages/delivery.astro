@@ -8,7 +8,7 @@ const gh = `https://github.com/${site.githubUser}`;
 const evidence = [
   { title: 'One pipeline reused across many repositories', text: 'Builds, smoke tests, publishes and signs container images for 13 repositories.', repo: 'release-workflows' },
   { title: 'Deployment and rollback testing', text: 'Each release is deployed to a throwaway Kubernetes (kind) cluster in CI, including a broken release that is rolled back.', repo: 'pulsewatch', tag: 'v0.1.0-rc.2' },
-  { title: 'Signed server images with SBOMs', text: 'The smoke test books an appointment and has a queue worker send its reminder.', repo: 'bookslot', tag: 'v0.1.0-rc.1' },
+  { title: 'Signed server images with SBOMs', text: 'The smoke test books an appointment and has a queue worker send its reminder.', repo: 'bookslot', tag: 'v0.1.0-rc.2' },
   { title: 'Signed Android release', text: 'APK and AAB, installed and launched on an emulator before publishing.', repo: 'lexicon-android', tag: 'v0.1.0-rc.1' },
   { title: 'A security fix carried through to a release', text: 'Demo logins closed by default, checked against the built image.', repo: 'enterprise-app', tag: 'v0.1.0-rc.2' },
   { title: 'A published PHP package', text: 'Installed from Packagist into a fresh Laravel app.', repo: 'laravel-consent-guard', tag: 'v1.0.1' },
@@ -24,7 +24,7 @@ const groups = [
 
 const total = groups.reduce((sum, g) => sum + g.repos.length, 0);
 
-const verify = `gh attestation verify oci://ghcr.io/${site.githubUser}/bookslot-api:v0.1.0-rc.1 \\
+const verify = `gh attestation verify oci://ghcr.io/${site.githubUser}/bookslot-api:v0.1.0-rc.2 \\
   --repo ${site.githubUser}/bookslot \\
   --signer-repo ${site.githubUser}/release-workflows`;
 
