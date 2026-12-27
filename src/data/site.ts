@@ -90,6 +90,7 @@ export const site = {
     { label: 'Languages', items: ['JavaScript', 'Dart', 'PHP', 'HTML', 'CSS'] },
     { label: 'Frameworks', items: ['React JS', 'Flutter', 'Laravel'] },
     { label: 'Tools', items: ['Git', 'Codemagic', 'Shorebird', 'Firebase Studio', 'Vibe Coding'] },
+    { label: 'CI/CD', items: ['GitHub Actions', 'Docker', 'Release signing'] },
     { label: 'Strengths', items: ['Mathematics', 'Problem solving', 'Structured thinking'] },
   ],
   award: {
