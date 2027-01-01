@@ -28,3 +28,13 @@ jobs:
           -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}"
           -F "zip=@site.zip"
           https://ahmed-rajab-developer.com/deploy.php
+      # Tell the portfolio assistant to re-index now instead of at its daily run.
+      # Skipped until the ASSISTANT_TOKEN secret exists (fine-grained token for
+      # portfolio-assistant only, "Actions: read and write"). Never fails the deploy.
+      - name: Ask the assistant to re-index
+        if: env.GH_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.ASSISTANT_TOKEN }}
+        run: >
+          gh workflow run index-stamp.yml -R yaeouk-rajab/portfolio-assistant --ref main
+          || echo "::warning::Could not start the assistant's re-index; check ASSISTANT_TOKEN."
