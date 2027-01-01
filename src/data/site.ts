@@ -55,6 +55,7 @@ export const site = {
     { label: 'Telegram', url: 'https://t.me/ahmedrajabdeveloper', enabled: true },
     { label: 'WhatsApp', url: 'https://wa.me/963962296144', enabled: true },
     { label: 'dev.to', url: 'https://dev.to/yaeouk', enabled: true },
+    { label: 'Medium', url: 'https://medium.com/@ahmedrajab', enabled: true },
     // Hidden until a URL is filled in and enabled is set to true.
     { label: 'X', url: 'https://x.com/ARajabdeveloper', enabled: true },
   ] satisfies SocialLink[],
