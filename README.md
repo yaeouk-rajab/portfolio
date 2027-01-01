@@ -24,7 +24,7 @@ npm run check     # astro check (types in .astro files and TS)
 | `src/lib/content.ts` | Typed access to the JSON files, featured selection, technology counts. |
 | `src/layouts/Base.astro` | `<head>`, SEO/OG tags, skip link, nav, footer. |
 | `src/components/` | `Nav`, `Footer`, `SocialLinks`, `Section`, `ProjectCard`, `TemplateCard`, `TagChip`. |
-| `src/content/blog/*.md` | Blog posts. Schema in `src/content.config.ts`: `title`, `description`, `date`, `tags`, `draft`. |
+| `src/content/blog/*.md` | Blog posts. Schema in `src/content.config.ts`: `title`, `description`, `date`, `tags`, `image`, `draft`. |
 | `src/lib/blog.ts` | Published posts (drafts excluded), newest first; used by the index, post pages and RSS. |
 | `src/styles/global.css` | Tailwind import, colour tokens (CSS variables), cursor, focus, skip link. |
 | `src/pages/` | `index`, `projects`, `templates`, `blog/` (index and `[slug]`), `contact`, `resume`, `rss.xml`, `404`. |

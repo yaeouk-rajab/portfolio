@@ -3,6 +3,7 @@ title: "One gap is rarely alone"
 description: "When you find something missing, inspect the whole codebase for the same kind of gap instead of only closing the one reported."
 date: 2027-01-01
 tags: ["engineering", "code-review", "maintenance"]
+image: "/blog/one-gap-is-rarely-alone-og.png"
 draft: false
 ---
 

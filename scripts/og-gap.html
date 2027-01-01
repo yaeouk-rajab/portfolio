@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+html,body{width:100vw;height:100vh;overflow:hidden}
+body{background:#0b0f14;color:#e2e8f0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;display:flex;align-items:center;gap:60px;padding:70px;border:2px solid #1e293b}
+.text{flex:1}.bar{color:#94a3b8;font-size:24px}.bar b{color:#4ade80;font-weight:400}
+h1{font-size:66px;line-height:1.15;margin:28px 0 48px}h1 em{font-style:normal;color:#fbbf24}
+.dom{font-size:24px}.dom span{color:#4ade80}
+.grid{display:grid;grid-template-columns:repeat(5,74px);grid-auto-rows:74px;gap:14px}
+.grid i{background:#17212c;border:2px solid #2f3b4a;border-radius:8px}
+.grid i.faint{background:transparent;border:3px dashed #a8842a}
+.grid i.found{background:transparent;border:4px dashed #fbbf24;outline:4px solid #fbbf24;outline-offset:9px;border-radius:8px}
+@media (max-aspect-ratio:1/1){body{flex-direction:column;justify-content:center;align-items:flex-start;padding:90px;gap:80px}.text{flex:0}h1{font-size:84px}
+.grid{grid-template-columns:repeat(6,137px);grid-auto-rows:110px;gap:16px}}
+</style></head><body>
+<div class="text"><div class="bar"><b>~/blog $</b> grep -r "gap" .</div>
+<h1>One gap is<br><em>rarely alone.</em></h1>
+<div class="dom"><span>&gt;</span> ahmed-rajab-developer.com</div></div>
+<div class="grid"></div>
+<script>
+const square = innerWidth <= innerHeight;
+const n = square ? 24 : 25, found = square ? 8 : 7, faint = square ? [3, 13, 17, 22] : [4, 11, 18, 21];
+document.querySelector('.grid').innerHTML = Array.from({length: n}, (_, i) =>
+  `<i class="${i === found ? 'found' : faint.includes(i) ? 'faint' : ''}"></i>`).join('');
+</script>
+</body></html>

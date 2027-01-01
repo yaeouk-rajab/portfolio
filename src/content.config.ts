@@ -9,6 +9,8 @@ const blog = defineCollection({
     description: z.string(),
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
+    /** Link preview image under /public, e.g. "/blog/x-og.png". Defaults to the site's. */
+    image: z.string().optional(),
     /** Drafts are excluded from /blog, the post pages, the sitemap and the RSS feed. */
     draft: z.boolean().default(false),
   }),
