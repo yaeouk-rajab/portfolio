@@ -84,7 +84,7 @@ GitHub is `yaeouk-rajab` (confirmed active account). Use only this one everywher
 - Username `yaeouk` (https://dev.to/yaeouk), linked from the site. Cross-post blog
   posts with a canonical link back to the portfolio.
 
-## Medium (https://medium.com/@ahmedrajab)
+## Medium (https://ahmed-rajab-developer.medium.com/)
 
 - Same name, photo and one-line pitch as elsewhere, with the portfolio link.
 - Publish on the portfolio first, then use https://medium.com/p/import so the
